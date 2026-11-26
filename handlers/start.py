@@ -4,6 +4,7 @@ from aiogram.filters import Command, callback_data
 from handlers.orders import cursik
 from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery
 from aiogram.types import FSInputFile
+from aiogram.types import Message
 
 router = Router()
 FALLBACK = "📈"
@@ -13,7 +14,14 @@ IMG_DIR = BASE_DIR / "images"
 
 INFO_PHOTO = FSInputFile(IMG_DIR / "info1.jpeg")
 FIRST_STEP = FSInputFile(IMG_DIR / "step1.jpeg")
-SECOND_STEP = FSInputFile(IMG_DIR / "step2.jpeg")
+SECOND_STEP = FSInputFile(IMG_DIR / "66.png")
+THIRD_STEP = FSInputFile(IMG_DIR / "11.png")
+FOURTH_STEP = FSInputFile(IMG_DIR / "22.png")
+FIFTH_STEP = FSInputFile(IMG_DIR / "33.png")
+SIX_STEP = FSInputFile(IMG_DIR / "44.png")
+SEVENTH_STEP = FSInputFile(IMG_DIR / "55.png")
+EIGHTH_STEP = FSInputFile(IMG_DIR / "66.png")
+
 
 MONEY = "5370852450414644361"
 HELP = "5238025132177369293"
@@ -24,6 +32,19 @@ BARBOS = "5251203410396458957"
 NEKTO = "5208615751639903398"
 FINAL = "5228991918305726190"
 THE_LAST_OF_US = "5303214794336125778"
+
+BUFF_STEPS = [
+    (FIRST_STEP, "Введите название сайта BUFF в поиске браузера."),
+    (THIRD_STEP, "Выбирете Россия, введите свой номер телефона и ожидайте сообщение или звонок"),
+    (FOURTH_STEP, "Если у вас российский номер, выберите в списке «Russian Federation +7».\n Введите номер телефона и следуйте подсказкам BUFF для подтверждения."),
+    (FIFTH_STEP,"В окне «Руководство» нажмите синюю кнопку «Подключить Steam».\nПодтвердите привязку своего аккаунта и следуйте подсказкам BUFF по настройке ссылки для обмена."),
+    (SIX_STEP,"Чтобы найти скин, нажмите «Рынок» в верхнем меню."),
+    (SEVENTH_STEP, "Введите название скина в поле «Поиск» справа от фильтров. Нажмите синюю кнопку «Поиск» и откройте карточку нужного предмета."),
+    (SECOND_STEP, "Сравните цены и износ предметов. Для покупки нажмите «Купить» в строке выбранного предложения. На примере это вторая строка за ¥2038."),
+
+
+]
+
 
 def reply_keyoard():
     keyboard = ReplyKeyboardMarkup(
@@ -41,11 +62,17 @@ def get_main_inline_keyboard():
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text = "Для перехода в основное меню нажмите", callback_data = "info_more")],
-            [InlineKeyboardButton(text = "Следующий шаг", callback_data = "step1")],
         ]
     )
     return keyboard
 
+    #def get_main_step1():
+    #inline_keyboard=[
+#                [InlineKeyboardButton(text="Следующий шаг", callback_data="step1")],
+#            ]
+#        )
+#        return keyboard
+ #
 @router.callback_query(F.data == "info_more")
 async def proccess_more_info(callback: CallbackQuery):
     await callback.answer()
@@ -53,11 +80,11 @@ async def proccess_more_info(callback: CallbackQuery):
     await start(callback.message)
 
 
-@router.callback_query(F.data == "step1")
-async def proccess_step1(callback: CallbackQuery):
-    await callback.answer()
-    await callback.message.delete()
-    await start(callback.message)
+#@router.callback_query(F.data == "step1")
+#async def proccess_step1(callback: CallbackQuery):
+ #   await callback.answer()
+  #  await callback.message.delete()
+   # await start(callback.message)
 
 
 
@@ -127,12 +154,37 @@ async def calculate(message):
                          )
 
 
-@router.message(Command("Instruction"))
-@router.message(F.text.lower() == "инструкция по регистрации на buff")
-async def instruction(message):
-    await message.answer(
-        photo = FIRST_STEP,
-        caption=f"<tg-emoji emoji-id=\"{FINAL}\">{FALLBACK}</tg-emoji>"
-        "Для начала в вашем браузере введите название сайта",
-                         reply_markup = get_main_inline_keyboard()
+async def send_buff_step(message: Message, index: int):
+    photo, description = BUFF_STEPS[index]
+    next_index = index + 1
+
+    keyboard = None
+    if next_index < len(BUFF_STEPS):
+        keyboard = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(
+                text="Следующий шаг ➡️",
+                callback_data=f"buff_step:{next_index}",
+            )]
+        ])
+
+    await message.answer_photo(
+        photo=photo,
+        caption=f"Шаг {index + 1} из {len(BUFF_STEPS)}\n\n{description}",
+        reply_markup=keyboard,
     )
+
+
+@router.message(Command("instruction", ignore_case=True))
+@router.message(F.text.lower() == "инструкция по регистрации на buff")
+async def instruction(message: Message):
+    await send_buff_step(message, 0)
+
+
+@router.callback_query(F.data.regexp(r"^buff_step:\d+$"))
+async def next_buff_step(callback: CallbackQuery):
+    await callback.answer()
+    index = int(callback.data.split(":")[1])
+
+    if isinstance(callback.message, Message) and index < len(BUFF_STEPS):
+        await send_buff_step(callback.message, index)
+        await callback.message.delete()
