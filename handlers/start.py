@@ -12,7 +12,7 @@ FALLBACK = "📈"
 BASE_DIR = Path(__file__).resolve().parent.parent  # папка bottgbaf
 IMG_DIR = BASE_DIR / "images"
 
-INFO_PHOTO = FSInputFile(IMG_DIR / "info1.jpeg")
+INFO_PHOTO = FSInputFile(IMG_DIR / "otziv.jpeg")
 FIRST_STEP = FSInputFile(IMG_DIR / "step1.jpeg")
 SECOND_STEP = FSInputFile(IMG_DIR / "66.png")
 THIRD_STEP = FSInputFile(IMG_DIR / "11.png")
